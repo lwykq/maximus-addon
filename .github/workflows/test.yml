@@ -1,0 +1,23 @@
+# Runs the tests on Windows, also with the finished download.
+name: Test
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "pictures/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:  # only the newest version matters
+  group: test
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv
+      - run: uv run --python 3.12 pytest -q

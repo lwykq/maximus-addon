@@ -1,0 +1,35 @@
+# Builds the download from the code on this page and puts it under Releases. Started by hand under Actions.
+# GitHub also signs a note for the file that says which code it was made from. Anybody can check that:
+#   gh attestation verify Maximus.mcpb --repo lwykq/maximus-addon
+name: Release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv
+      - run: uv run --python 3.12 pytest -q
+      - run: uv run --python 3.12 python tools/pack.py out/Maximus.mcpb
+      - uses: actions/attest@v4
+        with:
+          subject-path: out/Maximus.mcpb
+      - name: Publish
+        run: |
+          version="$(python -c "import json; print(json.load(open('manifest.json', encoding='utf-8'))['version'])")"
+          gh release create "v$version" out/Maximus.mcpb --title "Maximus add-on $version" --generate-notes --target "$GITHUB_SHA"
+          sha256sum out/Maximus.mcpb
