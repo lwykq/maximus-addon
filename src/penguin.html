@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Maximus</title>
+<style>
+:root{--paper:#fbfcfe;--ink:#1c2430;--line:#cfd8e3;--soft:#5d6b7c}
+@media (prefers-color-scheme:dark){:root{--paper:#1d2530;--ink:#eef2f7;--line:#36424f;--soft:#a5b2c1}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:14px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--ink);user-select:none}
+body{display:flex;align-items:flex-end;justify-content:flex-end;padding:6px}
+body.left{flex-direction:row-reverse}body.top{align-items:flex-start}
+#me{position:relative;width:100px;height:100px;flex:none;cursor:grab;filter:drop-shadow(0 3px 5px #0005)}
+#me canvas{width:96px;height:96px;margin:2px;image-rendering:pixelated;pointer-events:none}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px}
+button:focus-visible{outline:2px solid #3E6C96;outline-offset:1px}
+#away{position:absolute;right:0;top:0;width:22px;height:22px;padding:0;line-height:1;border-radius:50%;color:var(--soft);opacity:0;transition:opacity .15s}
+#me:hover #away,#away:focus-visible{opacity:1}
+#bubble{flex:1;min-width:0;max-height:calc(100% - 26px);overflow:hidden auto;scrollbar-width:thin;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:4px 2px 22px;box-shadow:0 4px 12px #0003}
+#words{white-space:pre-wrap;overflow-wrap:anywhere}
+#read{margin-top:10px;padding:3px 14px}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<div id="bubble" role="status" hidden><div id="words"></div><button id="read" hidden>Got it</button></div>
+<div id="me" class="pywebview-drag-region" title="Drag to move"><canvas id="face"></canvas><button id="away" aria-label="Send him away" title="Send him away">×</button></div>
+<script type="module">
+/*face.js*/
+
+const $ = id => document.getElementById(id), face = new Face();
+face.attach($("face"));
+face.feel("idle");
+window.say = (text, sticky, side) => {
+  document.body.classList.toggle("left", side.left);
+  document.body.classList.toggle("top", side.top);
+  $("words").textContent = text;
+  $("bubble").hidden = !text;
+  $("read").hidden = !sticky;
+  face.feel("idle");
+  if (text) face.feel(sticky ? "alert" : "talking", sticky ? 0 : Math.min(6000, 1500 + text.length * 40));
+};
+$("read").onclick = () => window.pywebview.api.read();
+$("away").onmousedown = e => e.stopPropagation();       // else it would start to drag him
+$("away").onclick = () => window.pywebview.api.away();
+</script>
+</body></html>
