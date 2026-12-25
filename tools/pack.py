@@ -38,6 +38,8 @@ PRIVATE = {
     "a home folder": r"[A-Za-z]:[\\/]+Users[\\/]+(?!me\b)\w+|/Users/(?!me\b)\w+|/home/(?!me\b)\w+",
     "this computer or its user": rf"(?i)\b(?:{re.escape(getpass.getuser())}|{re.escape(socket.gethostname())})\b",
 }
+# The user on GitHub's build computers. Some parts were built there by their makers, so they have that name in them. It's nobody's name.
+ROBOT = "runner" + "admin"
 PICTURES = (".png", ".jpg", ".gif")
 NOT_PUBLIC = {".git", ".venv", "dist", "__pycache__", ".pytest_cache"}
 
@@ -51,7 +53,8 @@ def private(name: str, text: str) -> list[str]:
 def inside(name: str, data: bytes) -> list[str]:
     """Python and the parts are not ours, so there only this computer's own folder and name count."""
     low, user = data.lower(), getpass.getuser().lower()
-    mine = (f"users\\{user}", f"users/{user}", f"users\\\\{user}", socket.gethostname().lower())
+    folders = () if user == ROBOT else (f"users\\{user}", f"users/{user}", f"users\\\\{user}")
+    mine = (*folders, socket.gethostname().lower())
     return [f"{name} has this computer's folder or name in it"] if any(m.encode(how) in low for m in mine for how in ("utf-8", "utf-16-le")) else []
 
 
