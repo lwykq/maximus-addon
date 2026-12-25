@@ -1,0 +1,92 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "maximus",
+  "display_name": "Maximus",
+  "version": "0.1.0",
+  "description": "A little emperor penguin for your Claude app. He shows your screen to Claude, reminds you of things and keeps your to-do list.",
+  "long_description": "Your own Claude does the thinking, so you need no API key and no extra account. Ask Claude things like:\n\n- Look at my screen and tell me what this error means.\n- Remind me in 20 minutes to take the pizza out.\n- What is slowing my computer down?\n- Show the penguin.\n\nThis is the small version. It can look, but it can't use your mouse or keyboard and it runs no commands. Reminders only pop up while the Claude app is open. Your to-dos and reminders stay on this computer. A picture of your screen goes to Claude only when Claude uses that tool in your chat.\n\nUnofficial. Not made by, approved by or connected to Anthropic.",
+  "author": {
+    "name": "lwykq",
+    "url": "https://github.com/lwykq"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lwykq/maximus-addon"
+  },
+  "homepage": "https://github.com/lwykq/maximus-addon",
+  "support": "https://github.com/lwykq/maximus-addon/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "binary",
+    "entry_point": "python/python.exe",
+    "mcp_config": {
+      "command": "${__dirname}/python/python.exe",
+      "args": [
+        "${__dirname}/src/server.py"
+      ],
+      "env": {
+        "MAXIMUS_ADDON_SCREEN": "${user_config.screen}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "look_at_screen",
+      "description": "See what is on the screen right now"
+    },
+    {
+      "name": "computer_stats",
+      "description": "Processor, memory, graphics card, disk and the biggest apps"
+    },
+    {
+      "name": "add_todo",
+      "description": "Add something to the to-do list"
+    },
+    {
+      "name": "finish_todo",
+      "description": "Tick off a to-do"
+    },
+    {
+      "name": "list_todos",
+      "description": "Read the open to-dos and the reminders that are coming up"
+    },
+    {
+      "name": "remind_me",
+      "description": "Set a reminder that pops up on the screen"
+    },
+    {
+      "name": "cancel_reminder",
+      "description": "Cancel a reminder"
+    },
+    {
+      "name": "show_penguin",
+      "description": "Put the penguin on the screen, with a few words if you like"
+    },
+    {
+      "name": "hide_penguin",
+      "description": "Send the penguin away"
+    }
+  ],
+  "user_config": {
+    "screen": {
+      "type": "boolean",
+      "title": "Claude may look at my screen",
+      "description": "On when you install it. Turn this off and no picture of your screen is ever taken.",
+      "default": true,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ]
+  },
+  "keywords": [
+    "screen",
+    "reminders",
+    "to-do",
+    "overlay",
+    "penguin"
+  ]
+}

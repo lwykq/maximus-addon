@@ -1,0 +1,22 @@
+[project]
+name = "maximus-addon"
+version = "0.1.0"
+description = "A little emperor penguin for the Claude app"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "mcp==2.4.0",
+    "mss==10.2.0",
+    "pillow>=13.0.0",
+    "psutil==7.2.2",
+    "pywebview==6.2.1",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.2.0"]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32'"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
