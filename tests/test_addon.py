@@ -220,6 +220,15 @@ def test_nothing_private_is_on_the_page():
         assert pack.private("x", text), "the check missed something"
 
 
+def test_the_download_never_has_the_name_of_who_built_it(monkeypatch):
+    import pack
+    part = b"built in Users\\somebody\\x and Users\\" + pack.ROBOT.encode() + b"\\x"
+    for user, found in (("somebody", True), ("someoneelse", False), (pack.ROBOT, False)):
+        monkeypatch.setattr(pack.getpass, "getuser", lambda: user)
+        assert bool(pack.inside("x", part)) is found, user
+    assert pack.inside("x", pack.socket.gethostname().encode())
+
+
 @pytest.fixture(scope="module")
 def installed(tmp_path_factory):
     """Unpacked like the Claude app does it, in a folder with a space in its name."""
